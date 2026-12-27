@@ -92,8 +92,7 @@ def locate_file(filename: str) -> Path:
         downloaded = gdown.download(
             id=drive_file_id,
             output=str(direct),
-            quiet=False,
-            fuzzy=True,
+            quiet=False,   
         )
         if downloaded and direct.exists() and direct.stat().st_size > 0:
             return direct
