@@ -107,7 +107,7 @@ def locate_file(filename: str) -> Path:
         f"in the same folder as app.py."
     )
 
-@st.cache_data(show_spinner="Loading and validating ZIPTTO data...")
+@st.cache_resource(show_spinner="Loading and validating ZIPTTO data...")
 def load_and_prepare():
     orders_path = locate_file("orders.csv")
     customers_path = locate_file("customers.csv")
