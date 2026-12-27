@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 import re
+import gdown
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -82,9 +83,29 @@ def locate_file(filename: str) -> Path:
     matches = list(BASE_DIR.rglob(filename))
     if matches:
         return matches[0]
+
+    # The large orders.csv is hosted on Google Drive because GitHub's
+    # browser uploader does not accept files above its size limit.
+    if filename == "orders.csv":
+        drive_file_id = "1tbCQ-xcIshD26jT8DJVzWlY6TPRv-IBD"
+        st.info("Downloading the ZIPTTO orders dataset from Google Drive...")
+        downloaded = gdown.download(
+            id=drive_file_id,
+            output=str(direct),
+            quiet=False,
+            fuzzy=True,
+        )
+        if downloaded and direct.exists() and direct.stat().st_size > 0:
+            return direct
+        raise FileNotFoundError(
+            "Could not download orders.csv from Google Drive. "
+            "Open the Drive file sharing settings and set General access to "
+            "Anyone with the link (Viewer), then reload this app."
+        )
+
     raise FileNotFoundError(
         f"Could not find {filename}. Keep all supplied ZIPTTO CSV/JSON files "
-        f"in the same folder as app.py, or extract Zippto_source_files.zip there."
+        f"in the same folder as app.py."
     )
 
 @st.cache_data(show_spinner="Loading and validating ZIPTTO data...")
